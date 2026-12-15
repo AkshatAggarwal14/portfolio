@@ -1,6 +1,6 @@
 ---
 title: "How do you store and traverse a graph?"
-description: "Representations, DFS, BFS, connected components, and multisource BFS — with C++ and dry runs."
+description: "Representations, DFS, BFS, connected components, and multisource BFS with C++ and dry runs."
 date: 2021-09-26
 category: CP
 readTime: 12 min read
@@ -13,7 +13,7 @@ A graph is a non-linear data structure of nodes and edges. More formally:
 
 > A graph consists of a finite set of vertices (or nodes) and a set of edges which connect a pair of nodes.
 
-Graphs model networks — paths in a city, telephone networks, circuits — and social networks like LinkedIn and Facebook, where each person is a vertex carrying info like id, name, and gender.
+Graphs can model city streets, telephone networks, circuits, and social networks like LinkedIn and Facebook, where each person is a vertex carrying info like id, name, and gender.
 
 ### Example
 
@@ -33,7 +33,7 @@ A graph has two components:
 1. A finite set of vertices (nodes).
 2. A finite set of ordered pairs `(u, v)` called edges. The pair is ordered because `(u, v)` is not `(v, u)` in a directed graph. Edges may carry weight/value/cost.
 
-The two most common representations are **adjacency matrix** and **adjacency list** (others: incidence matrix/list). The choice is situation-specific — it depends on the operations and ease of use.
+The two most common representations are **adjacency matrix** and **adjacency list** (others: incidence matrix/list). The choice depends on the operations and ease of use.
 
 ### [Adjacency matrix](https://github.com/AkshatAggarwal14/Competitive-Programming/blob/master/Learning/Graph/Adjacency_Matrix.cpp)
 
@@ -84,37 +84,37 @@ The adjacency matrix for the example graph:
 - **Weighted graph**: edges have weights. Example: flight routes with costs.
 - **Unweighted graph**: plain edges.
 - **Cyclic graph**: has at least one cycle. **Acyclic graph**: otherwise.
-- **Connected graph**: a path exists between any two nodes. **Disconnected graph**: otherwise — it has multiple connected components.
+- **Connected graph**: a path exists between any two nodes. A **disconnected graph** has multiple connected components.
 
 ### Trees and forests
 
-- Both are acyclic — no cycles allowed.
+- Both are acyclic, meaning they contain no cycles.
 - **Tree**: the graph is connected.
-- **Forest**: the graph is disconnected — a collection of trees.
+- A **forest** is a collection of disjoint trees.
 
 ### Connected components
 
 1. In a connected component, all nodes are connected to each other.
-2. A component must be maximal — not part of something bigger.
+2. A component must be maximal, so no larger connected subgraph can contain it.
 
 ## [Connectivity check](https://github.com/AkshatAggarwal14/Competitive-Programming/blob/master/Learning/Graph/dfs.cpp)
 
 > Tell whether a given graph is connected or not.
 
-Start at some vertex and follow edges — you must reach all other vertices.
+Start at any vertex and follow edges. You must be able to reach every other vertex.
 
 ### How to store a graph in a program?
 
 > We need to know which vertex connects to which others.
 
 1. Adjacency matrix `adj[][]` (discussed above).
-2. Adjacency list (discussed above) — uses less memory.
+2. An adjacency list uses less memory for sparse graphs.
 
 ![Example graph for the connectivity check](/cp/graph-traversal/g1.png)
 
 ### [DFS (depth first search)](https://cp-algorithms.com/graph/depth-first-search.html)
 
-Mark uncolored nodes with some color and count them; if the count equals the number of nodes, the graph is connected. Just like throwing popcorn in a maze to find the exit — a grid is just a graph whose nodes are positions we can move to.
+Mark uncolored nodes and count them. If the count equals the number of nodes, the graph is connected. Think of marking the places you visit in a maze. A grid is a graph whose nodes are the positions you can move to.
 
 > DFS can also [find the actual path between two nodes while checking it exists](https://github.com/AkshatAggarwal14/Competitive-Programming/blob/master/Learning/Graph/getPath_dfs.cpp).
 
@@ -181,7 +181,7 @@ int main() {
 
 > Why?
 
-Each node is visited once (never revisit a marked node) — so why not just `O(n)`? Because each edge is visited twice: at node A via `A->B`, and at node B via `B->A`. So `n + 2*m` reduces to `O(n+m)`.
+Each node is visited once (never revisit a marked node), so why not just `O(n)`? Because each edge is visited twice: at node A via `A->B`, and at node B via `B->A`. So `n + 2*m` reduces to `O(n+m)`.
 
 ## [Connected components](https://cp-algorithms.com/graph/search-for-connected-components.html)
 
@@ -266,7 +266,7 @@ void CountingRooms() {
 
 Two algorithms:
 
-1. DFS (depth first search) — discussed above.
+1. DFS (depth first search), discussed above.
 2. [BFS (breadth first search)](https://cp-algorithms.com/graph/breadth-first-search.html).
 
 Traversal order, side by side:
@@ -347,7 +347,7 @@ int main() {
 
 > What is the time complexity of BFS?
 
-`O(n + m)` — every vertex is pushed and popped once, and every edge is visited twice, same as DFS.
+The runtime is `O(n + m)` because every vertex is pushed and popped once, and every edge is visited twice, same as DFS.
 
 ## Multisource BFS
 
@@ -359,13 +359,13 @@ Oranges problem: green means rotten, orange means ripe. Every ripe orange adjace
 
 > Q1. Will all oranges rot?
 
-Yes here — but how to check in code? Treat oranges as graph vertices: every connected component must contain at least one rotten orange, so basic DFS answers it.
+Yes, in this example. How can we check in code? Treat oranges as graph vertices: every connected component must contain at least one rotten orange, so basic DFS answers it.
 
 > Q2. Assuming all rot, what is the minimum time?
 
 **Method 1: `O(NM*NM)`.** BFS from each ripe orange to the nearest rotten one costs `O(NM)`; with up to NM vertices, total `O(NM*NM)`.
 
-**Method 2: `O(NM)` — multisource BFS.**
+**Method 2: Multisource BFS in `O(NM)`.**
 
 ![Rotting oranges, distances from nearest rotten orange](/cp/graph-traversal/Oranges-2.png)
 
@@ -373,7 +373,7 @@ Imagine a node "rot" connected to all rotten oranges. BFS from "rot" gives every
 
 So BFS runs once: `O(NM)` or `O(V + E)`.
 
-> In practice, skip the imaginary node — just push all rotten nodes into the queue initially (that happens anyway after "rot" is popped).
+> In practice, skip the imaginary node and push all rotten nodes into the queue initially (that happens anyway after "rot" is popped).
 
 ### Code (C++)
 

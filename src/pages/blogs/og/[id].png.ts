@@ -1,7 +1,7 @@
-import { getCollection } from 'astro:content';
+import { getPublishedPosts } from '../../../data/posts';
 import { OGImageRoute } from 'astro-og-canvas';
 
-const posts = await getCollection('posts');
+const posts = await getPublishedPosts();
 const pages = Object.fromEntries(posts.map((post) => [post.id, { title: post.data.title, description: post.data.description }]));
 
 export const { getStaticPaths, GET } = await OGImageRoute({

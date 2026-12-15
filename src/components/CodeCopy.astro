@@ -1,0 +1,84 @@
+---
+import Icon from './Icon.astro';
+---
+<template id="copy-code-template">
+  <button type="button" class="copy-code" title="Copy code" aria-label="Copy code">
+    <Icon name="copy" size={16} />
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <path d="m5 12 4 4L19 6" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  </button>
+  <span class="copy-feedback" role="status"></span>
+</template>
+
+<script>
+  const template = document.querySelector<HTMLTemplateElement>('#copy-code-template')!;
+  for (const code of document.querySelectorAll<HTMLElement>('.article-wrap .prose pre > code')) {
+    const pre = code.parentElement!;
+    const frame = document.createElement('div');
+    frame.className = 'code-frame';
+    pre.before(frame);
+    frame.append(pre, template.content.cloneNode(true));
+
+    const button = frame.querySelector('button')!;
+    const feedback = frame.querySelector<HTMLElement>('.copy-feedback')!;
+    let timer: number;
+    button.addEventListener('click', async () => {
+      window.clearTimeout(timer);
+      button.classList.remove('copied');
+      feedback.textContent = '';
+      try {
+        await navigator.clipboard.writeText(code.textContent ?? '');
+        button.classList.add('copied');
+        feedback.textContent = 'Copied';
+      } catch {
+        window.getSelection()?.selectAllChildren(code);
+        feedback.textContent = 'Code selected. Copy manually.';
+      }
+      timer = window.setTimeout(() => {
+        button.classList.remove('copied');
+        feedback.textContent = '';
+      }, 2000);
+    });
+  }
+</script>
+
+<style is:global>
+  .code-frame { position: relative; }
+  .prose .code-frame pre { padding-top: 40px; }
+  .copy-code {
+    position: absolute;
+    top: 6px;
+    right: 7px;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--muted);
+  }
+  .copy-code:hover, .copy-code:focus-visible {
+    color: var(--text);
+    background: var(--raised);
+    outline-offset: 0;
+  }
+  .copy-code svg:last-child, .copy-code.copied svg:first-child { display: none; }
+  .copy-code.copied svg:last-child { display: block; color: var(--green); }
+  .copy-feedback {
+    position: absolute;
+    top: 6px;
+    right: 45px;
+    font: 11px/32px var(--font-mono);
+    color: var(--muted);
+    pointer-events: none;
+    user-select: none;
+  }
+  @media (pointer: coarse) {
+    .copy-code { width: 40px; height: 40px; top: 2px; right: 3px; }
+  }
+  @media print {
+    .copy-code, .copy-feedback { display: none; }
+    .prose .code-frame pre { padding-top: 24px; }
+  }
+</style>

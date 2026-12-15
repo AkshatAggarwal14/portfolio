@@ -1,0 +1,139 @@
+---
+import type { MarkdownHeading } from 'astro';
+interface Props { headings: MarkdownHeading[] }
+const { headings } = Astro.props;
+const rootDepth = Math.min(...headings.map((heading) => heading.depth));
+---
+<nav class="article-toc" aria-label="Table of contents">
+  <span class="eyebrow">ON THIS PAGE</span>
+  <button type="button" aria-expanded="false" aria-controls="article-sections">
+    On this page
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path d="m3 6 5 5 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  </button>
+  <ol id="article-sections">
+    {headings.map(({ depth, slug, text }) => (
+      <li><a href={`#${slug}`} style={`--level:${depth - rootDepth}`}>{text}</a></li>
+    ))}
+  </ol>
+</nav>
+
+<style>
+  .article-toc { min-width: 0; }
+  button { display: none; }
+  ol {
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+  a {
+    display: block;
+    padding: 7px 12px 7px calc(15px + var(--level) * 14px);
+    border-left: 2px solid var(--border);
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+  a:focus-visible { outline-offset: -2px; }
+  a:hover { color: var(--text); background: var(--surface); }
+  a[aria-current] {
+    color: var(--accent);
+    border-color: var(--accent);
+    background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 10%, transparent), transparent);
+  }
+  @media (min-width: 1000px) {
+    .article-toc {
+      grid-column: 2;
+      grid-row: 2 / 5;
+      align-self: start;
+      position: sticky;
+      top: 28px;
+      margin-top: 35px;
+    }
+    ol { max-height: calc(100dvh - 100px); }
+  }
+  @media (max-width: 999px) and (scripting: enabled) {
+    .article-toc { margin-bottom: 24px; border-block: 1px solid var(--border); }
+    .eyebrow { display: none; }
+    button {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 13px 2px;
+      background: transparent;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    button[aria-expanded="true"] svg { transform: rotate(180deg); }
+    button[aria-expanded="false"] + ol { display: none; }
+    ol { max-height: 50dvh; margin: 0 0 14px; }
+    a { padding-block: 11px; font-size: 14px; }
+  }
+  @media print { .article-toc { display: none; } }
+</style>
+
+<script>
+  const toc = document.querySelector<HTMLElement>('.article-toc');
+  if (toc) {
+    const toggle = toc.querySelector('button')!;
+    const list = toc.querySelector('ol')!;
+    const links = Array.from(toc.querySelectorAll('a'));
+    const sections = links.map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1)))!);
+    let current = -1;
+
+    // Scroll only the outline when a long list extends past the viewport.
+    function revealCurrent() {
+      const link = links[current];
+      if (!link || !list.clientHeight) return;
+      const bounds = list.getBoundingClientRect();
+      const item = link.getBoundingClientRect();
+      if (item.top < bounds.top) list.scrollTop += item.top - bounds.top;
+      else if (item.bottom > bounds.bottom) list.scrollTop += item.bottom - bounds.bottom;
+    }
+
+    function update() {
+      const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+      let next = sections.length - 1;
+      if (atEnd) {
+        // Several headings can share the same maximum scroll position.
+        const target = links.findIndex((link) => link.hash === location.hash);
+        if (target >= 0 && sections[target].getBoundingClientRect().top >= 23) next = target;
+      } else {
+        while (next > 0 && sections[next].getBoundingClientRect().top > 64) next--;
+      }
+      if (next === current) return;
+      links[current]?.removeAttribute('aria-current');
+      current = next;
+      links[current].setAttribute('aria-current', 'location');
+      revealCurrent();
+    }
+
+    toggle.addEventListener('click', () => {
+      const open = toggle.getAttribute('aria-expanded') !== 'true';
+      toggle.setAttribute('aria-expanded', String(open));
+      if (open) revealCurrent();
+    });
+    list.addEventListener('click', (event) => {
+      if (event.target instanceof Element && event.target.closest('a')) {
+        toggle.setAttribute('aria-expanded', 'false');
+      }
+    });
+    toc.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && toggle.offsetWidth) {
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.focus();
+      }
+    });
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', () => { update(); revealCurrent(); });
+    window.addEventListener('hashchange', update);
+    window.addEventListener('load', update);
+    update();
+  }
+</script>

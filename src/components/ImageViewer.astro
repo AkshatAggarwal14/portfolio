@@ -1,0 +1,125 @@
+<dialog class="image-viewer" aria-label="Image viewer">
+  <button type="button" class="close-viewer" aria-label="Close image">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <path d="M6 6l12 12M6 18 18 6" stroke-linecap="round" />
+    </svg>
+  </button>
+  <div class="image-stage">
+    <button type="button" class="zoom-image" aria-label="Zoom in">
+      <img alt="" />
+    </button>
+  </div>
+  <p class="image-caption"></p>
+</dialog>
+
+<script>
+  const viewer = document.querySelector<HTMLDialogElement>('.image-viewer')!;
+  const stage = viewer.querySelector<HTMLElement>('.image-stage')!;
+  const zoom = viewer.querySelector<HTMLButtonElement>('.zoom-image')!;
+  const large = zoom.querySelector('img')!;
+  const caption = viewer.querySelector('.image-caption')!;
+  const close = viewer.querySelector<HTMLButtonElement>('.close-viewer')!;
+
+  for (const image of document.querySelectorAll<HTMLImageElement>('.article-wrap .prose img')) {
+    if (image.closest('a, button')) continue;
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'expand-image';
+    trigger.setAttribute('aria-haspopup', 'dialog');
+    trigger.setAttribute('aria-label', `Enlarge ${image.alt || 'image'}`);
+    const thumbnail = image.closest('picture') ?? image;
+    thumbnail.before(trigger);
+    trigger.append(thumbnail);
+    trigger.addEventListener('click', () => {
+      // The picture source is a preview. The fallback URL and dimensions are the original.
+      const width = Number(image.getAttribute('width')) || image.naturalWidth;
+      const height = Number(image.getAttribute('height')) || image.naturalHeight;
+      if (!width || !height) return;
+      large.width = width;
+      large.height = height;
+      large.src = image.src;
+      large.alt = image.alt;
+      caption.textContent = image.closest('figure')?.querySelector('figcaption')?.textContent || image.alt;
+      zoom.style.setProperty('--ratio', String(width / height));
+      zoom.style.setProperty('--limit', `${width * 2}px`);
+      zoom.classList.remove('enlarged');
+      zoom.setAttribute('aria-label', 'Zoom in');
+      trigger.focus({ preventScroll: true });
+      viewer.showModal();
+    });
+  }
+
+  zoom.addEventListener('click', (event) => {
+    // Keep the tapped part of the diagram in view as it grows.
+    const rect = large.getBoundingClientRect();
+    const x = event.detail ? (event.clientX - rect.left) / rect.width : 0.5;
+    const y = event.detail ? (event.clientY - rect.top) / rect.height : 0.5;
+    const enlarged = zoom.classList.toggle('enlarged');
+    zoom.setAttribute('aria-label', enlarged ? 'Zoom out' : 'Zoom in');
+    stage.scrollLeft = x * large.width - stage.clientWidth / 2;
+    stage.scrollTop = y * large.height - stage.clientHeight / 2;
+  });
+
+  close.addEventListener('click', () => viewer.close());
+  viewer.addEventListener('click', (event) => {
+    if (event.target === viewer || event.target === stage) viewer.close();
+  });
+</script>
+
+<style>
+  :global(html:has(.image-viewer[open])) { overflow: hidden; }
+  :global(.prose .expand-image) {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    padding: 0;
+    border-radius: 10px;
+    background: transparent;
+    cursor: zoom-in;
+  }
+  :global(.shot-grid .expand-image) { width: 100%; }
+  :global(.expand-image img) { display: block; }
+  .image-viewer {
+    width: 100%;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: white;
+  }
+  .image-viewer[open] { display: grid; grid-template-rows: 64px minmax(0, 1fr) auto; }
+  .image-viewer::backdrop { background: rgb(10 10 16 / 90%); }
+  .close-viewer {
+    place-self: center end;
+    margin-right: 14px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #ffffff16;
+  }
+  .close-viewer:hover { background: #ffffff30; }
+  .image-stage {
+    container-type: size;
+    display: flex;
+    overflow: auto;
+    overscroll-behavior: contain;
+    margin-inline: clamp(10px, 2vw, 40px);
+  }
+  .zoom-image {
+    flex: none;
+    margin: auto;
+    padding: 0;
+    background: transparent;
+    cursor: zoom-in;
+    width: min(100cqw, calc(100cqh * var(--ratio)), var(--limit));
+    outline-offset: -3px;
+  }
+  .zoom-image.enlarged { width: min(200cqw, calc(200cqh * var(--ratio)), calc(2 * var(--limit))); cursor: zoom-out; }
+  .zoom-image img { display: block; width: 100%; height: auto; border-radius: 8px; }
+  .image-caption { text-align: center; padding: 16px; min-height: 64px; font-size: 14px; }
+</style>

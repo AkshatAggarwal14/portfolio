@@ -1,5 +1,7 @@
 ---
+import ImageViewer from '../../components/ImageViewer.astro';
 import Layout from '../../layouts/Layout.astro';
+import { site } from '../../data/site';
 import { getCollection, render } from 'astro:content';
 export async function getStaticPaths() { return (await getCollection('projects')).map((project) => ({ params: { slug: project.id }, props: { project } })); }
 const { project } = Astro.props;
@@ -8,11 +10,18 @@ const data = project.data;
 const pageUrl = new URL(`/projects/${project.id}/`, Astro.site).toString();
 const projectSchema = {
   '@context': 'https://schema.org',
-  '@type': 'CreativeWork',
+  '@type': 'SoftwareSourceCode',
   name: data.title,
   description: data.description,
   url: pageUrl,
-  author: { '@type': 'Person', name: 'Akshat Aggarwal', url: Astro.site?.toString() },
+  codeRepository: data.url,
+  programmingLanguage: data.language,
+  author: {
+    '@type': 'Person',
+    '@id': new URL('/#person', Astro.site).href,
+    name: site.name,
+    url: Astro.site?.toString(),
+  },
   keywords: data.stack.join(', '),
 };
 ---
@@ -34,4 +43,5 @@ const projectSchema = {
     </div>
     <div class="article-end"><span class="tiny-star">*</span><a href="/contact/" class="text-link">Have a thought? Let's connect &rarr;</a></div>
   </article>
+  <ImageViewer />
 </Layout>

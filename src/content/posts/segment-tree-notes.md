@@ -7,7 +7,7 @@ readTime: 7 min read
 tags: ["dsa"]
 ---
 
-A segment tree answers range queries — sum, min, max over `[L, R]` — in logarithmic time, with point and range updates to match. Here is the whole idea, bottom up.
+A segment tree answers range queries (sum, min, or max over `[L, R]`) in logarithmic time, with point and range updates to match. Here is the whole idea, bottom up.
 
 ## How does a segment tree work?
 

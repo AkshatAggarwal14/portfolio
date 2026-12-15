@@ -2,30 +2,107 @@
 import cp from '../data/cp.json';
 
 const W = 220, H = 56, PAD = 6;
-function spark(history: number[][]): string | null {
-  if (history.length < 2) return null;
+function spark(history: number[][]) {
+  if (history.length < 2) return [];
   const vals = history.map((p) => p[1]);
   const min = Math.min(...vals), max = Math.max(...vals);
   const span = max - min || 1;
-  const pts = history.map((p, i) => {
+  return history.map(([time, rating], i) => {
     const x = PAD + (i / (history.length - 1)) * (W - PAD * 2);
-    const y = PAD + (1 - (p[1] - min) / span) * (H - PAD * 2);
-    return `${x.toFixed(1)},${y.toFixed(1)}`;
+    const y = PAD + (1 - (rating - min) / span) * (H - PAD * 2);
+    return { x: +x.toFixed(1), y: +y.toFixed(1), time, rating };
   });
-  return `M${pts.join(' L')}`;
 }
 ---
 <section class="section-block" id="cp" aria-labelledby="cp-title">
   <div class="section-heading"><div><span class="eyebrow">CP / RATINGS</span><h2 id="cp-title">Competitive programming<span class="heading-dot">.</span></h2></div><span class="section-aside">AS OF {cp.asOf.toUpperCase()}</span></div>
   <div class="cp-grid">
-    {cp.platforms.map((p) => (
-      <article class="tcard cp-card"><div class="tcard-in">
+    {cp.platforms.map((p) => {
+      const points = spark(p.history);
+      return <article class="tcard cp-card"><div class="tcard-in">
         <div class="cp-top"><a href={p.url} target="_blank" rel="noopener noreferrer" class="cp-name">{p.name}</a><span class="cp-badge" style={`--cp:${p.color}`}>{p.rank}</span></div>
         <a class="cp-handle mono" href={p.url} target="_blank" rel="noopener noreferrer">@{p.handle}</a>
         <p class="cp-rating">{p.peak.toLocaleString()}</p>
         <div class="cp-stats">{p.stats.map((s) => <div><span>{s.value}</span><small>{s.label}</small></div>)}</div>
-        {(() => { const d = spark(p.history); return d ? <svg class="cp-spark" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${p.name} rating over time`}><path d={d} fill="none" stroke={p.color} stroke-width="2" stroke-linejoin="round" stroke-linecap="round" /></svg> : null; })()}
-      </div></article>
-    ))}
+        {points.length > 0 && (
+          <div class="cp-chart" data-points={JSON.stringify(points)} style={`--cp:${p.color}`}
+            role="img" aria-label={`${p.name} rating history`}>
+            <svg class="cp-spark" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+              <path d={`M${points.map(({ x, y }) => `${x},${y}`).join(' L')}`} fill="none"
+                stroke={p.color} stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+            </svg>
+            <div class="cp-readout" hidden aria-hidden="true">
+              <span class="cp-dot"></span>
+              <span class="cp-tip"><strong></strong><span></span></span>
+            </div>
+          </div>
+        )}
+      </div></article>;
+    })}
   </div>
 </section>
+
+<script>
+  const date = new Intl.DateTimeFormat('en-GB', {
+    day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata',
+  });
+
+  for (const chart of document.querySelectorAll<HTMLElement>('.cp-chart')) {
+    const points: { x: number; y: number; time: number; rating: number }[] = JSON.parse(chart.dataset.points!);
+    const box = chart.querySelector('svg')!.viewBox.baseVal;
+    const readout = chart.querySelector<HTMLElement>('.cp-readout')!;
+    const value = readout.querySelector('strong')!;
+    const stamp = readout.querySelector('.cp-tip span')!;
+    const last = points.length - 1;
+    let index = last;
+    chart.tabIndex = 0;
+    chart.setAttribute('role', 'slider');
+    chart.setAttribute('aria-valuemin', '0');
+    chart.setAttribute('aria-valuemax', String(last));
+
+    function select(next: number) {
+      index = Math.max(0, Math.min(last, next));
+      const { x, y, time, rating } = points[index];
+      value.textContent = rating.toLocaleString('en-US');
+      stamp.textContent = date.format(time * 1000);
+      readout.style.setProperty('--x', `${100 * x / box.width}%`);
+      readout.style.setProperty('--y', `${100 * y / box.height}%`);
+      readout.classList.toggle('below', y < box.height / 2);
+      chart.setAttribute('aria-valuenow', String(index));
+      chart.setAttribute('aria-valuetext', `Rating ${rating} on ${stamp.textContent}`);
+    }
+
+    function point(event: PointerEvent) {
+      const rect = chart.getBoundingClientRect();
+      const x = (event.clientX - rect.left) * box.width / rect.width;
+      const next = Math.round(last * (x - points[0].x) / (points[last].x - points[0].x));
+      if (next !== index) select(next);
+      readout.hidden = false;
+    }
+
+    const hide = () => { readout.hidden = true; };
+    select(last);
+    chart.addEventListener('pointerdown', (event) => {
+      chart.focus({ preventScroll: true });
+      point(event);
+    });
+    chart.addEventListener('pointermove', point);
+    chart.addEventListener('pointerleave', (event) => {
+      if (event.pointerType !== 'touch') hide();
+    });
+    chart.addEventListener('pointercancel', hide);
+    chart.addEventListener('focus', () => { readout.hidden = false; });
+    chart.addEventListener('blur', hide);
+    chart.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') return hide();
+      const keys: Record<string, number> = {
+        ArrowLeft: index - 1, ArrowDown: index - 1, ArrowRight: index + 1, ArrowUp: index + 1,
+        Home: 0, End: last,
+      };
+      if (!(event.key in keys)) return;
+      event.preventDefault();
+      select(keys[event.key]);
+      readout.hidden = false;
+    });
+  }
+</script>

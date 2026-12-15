@@ -3,9 +3,16 @@ import Layout from '../layouts/Layout.astro';
 import Icon from '../components/Icon.astro';
 import WorkCard from '../components/WorkCard.astro';
 import { site } from '../data/site';
+import cp from '../data/cp.json';
 import { getCollection } from 'astro:content';
-const recentPosts = (await getCollection('posts')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()).slice(0, 3);
-const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order).slice(0, 3);
+import { getPublishedPosts } from '../data/posts';
+const codeChef = cp.platforms.find((p) => p.name === 'CodeChef');
+const codeforces = cp.platforms.find((p) => p.name === 'Codeforces');
+const icpc = site.resume.achievements.find((a) => a.title.startsWith('ICPC'));
+const recentPosts = (await getPublishedPosts()).slice(0, 3);
+const featuredIds = ['cp-badges', 'rfid-attendance-system', 'nith-announcements'];
+const projects = (await getCollection('projects', ({ id }) => featuredIds.includes(id)))
+  .sort((a, b) => featuredIds.indexOf(a.id) - featuredIds.indexOf(b.id));
 const github = site.socials.find((s) => s.icon === 'github');
 const linkedin = site.socials.find((s) => s.icon === 'linkedin');
 const x = site.socials.find((s) => s.icon === 'x');
@@ -14,12 +21,18 @@ const x = site.socials.find((s) => s.icon === 'x');
   <div class="bento top-grid">
     <section class="intro intro-col">
       <h1>Hi, I'm {site.name}<span class="heading-dot">.</span></h1>
-      <p><strong>{site.role}</strong>, working on distributed systems and data platforms.</p>
-      <p>I enjoy building reliable, high-throughput software, from event-driven pipelines to thoughtful developer tooling.</p>
-      <p>I write about the interesting bits. Always happy to discuss them with people working on similar problems.</p>
+      <p>I'm a <strong>{site.currentJob.title} at {site.currentJob.company}</strong>, based in {site.currentJob.location.split(',')[0]}. I work on distributed systems and data platforms. Previously at Salesforce and an intern at Cisco.</p>
+      <p>I've been building software professionally since 2024, when I graduated from NIT Hamirpur with a gold medal in computer science.</p>
+      <p>I like figuring out why things are slow. Sometimes it's <a href="/blogs/a-missing-postgresql-index/">one missing Postgres index</a>. I write about what I learn along the way.</p>
       <ul class="intro-facts">
-        <li><span class="fact-emoji">👨🏻‍💻</span><span>I have a passion for problem solving and <a href="/about/#cp">competitive programming</a>.</span></li>
-        <li><span class="fact-emoji">🌱</span><span>I'm currently learning Golang.</span></li>
+        <li>
+          <span class="fact-emoji" aria-hidden="true">👨🏻‍💻</span>
+          <span>
+            I enjoy <a href="/about/#cp">competitive programming</a>.
+            {codeChef && codeforces && icpc && <>{' '}I'm <a href={codeChef.url}>{codeChef.rank.replace('-star', '★')} on CodeChef</a>, <a href={codeforces.url}>{codeforces.rank} on Codeforces</a>, and a <a href={icpc.url}>former ICPC regionalist</a>.</>}
+          </span>
+        </li>
+        <li><span class="fact-emoji" aria-hidden="true">🌱</span><span>I'm learning Go.</span></li>
       </ul>
       <div class="welcome-actions">
         {github?.url && <span class="tbtn"><a href={github.url} target="_blank" rel="noopener noreferrer" aria-label="GitHub profile"><Icon name="github" size={19} /></a></span>}

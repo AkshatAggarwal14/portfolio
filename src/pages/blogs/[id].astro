@@ -1,9 +1,16 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { render } from 'astro:content';
+import { getPublishedPosts } from '../../data/posts';
+import { site } from '../../data/site';
+import ArticleContents from '../../components/ArticleContents.astro';
+import CodeCopy from '../../components/CodeCopy.astro';
+import ImageViewer from '../../components/ImageViewer.astro';
 import Layout from '../../layouts/Layout.astro';
-export async function getStaticPaths() { return (await getCollection('posts')).map((post) => ({ params: { id: post.id }, props: { post } })); }
+export async function getStaticPaths() { return (await getPublishedPosts()).map((post) => ({ params: { id: post.id }, props: { post } })); }
 const { post } = Astro.props;
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
+const sections = headings.filter(({ depth }) => depth >= 2);
+const showContents = sections.length >= 4;
 const pageUrl = new URL(`/blogs/${post.id}/`, Astro.site).toString();
 const blogSchema = {
   '@context': 'https://schema.org',
@@ -11,11 +18,39 @@ const blogSchema = {
   headline: post.data.title,
   description: post.data.description,
   datePublished: post.data.date.toISOString(),
-  author: { '@type': 'Person', name: 'Akshat Aggarwal', url: Astro.site?.toString() },
+  author: {
+    '@type': 'Person',
+    '@id': new URL('/#person', Astro.site).href,
+    name: site.name,
+    url: Astro.site?.toString(),
+  },
   url: pageUrl,
   keywords: post.data.tags.join(', '),
 };
 ---
 <Layout title={post.data.title} description={post.data.description} type="article" ogImage={`/blogs/og/${post.id}.png`} publishedTime={post.data.date.toISOString()} tags={post.data.tags} schema={blogSchema}>
-  <article class="article-wrap"><a class="text-link back-link" href="/blogs/"><span class="back-arrow">&larr;</span> Back to the notebook</a><header class="page-heading"><span class="eyebrow">{post.data.category} / {post.data.readTime}</span><h1>{post.data.title}<span class="heading-dot">.</span></h1><p class="mono article-date">{post.data.date.toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' })}</p>{post.data.tags.length > 0 && <div class="tags post-tags">{post.data.tags.map((tag) => <span>#{tag}</span>)}</div>}</header>{post.data.sample && <aside class="sample-banner">Sample post from the starter. Replace it with your own writing before publishing.</aside>}<div class="prose"><Content />{post.data.mediumUrl && <p>Originally published on <a href={post.data.mediumUrl} target="_blank" rel="noopener noreferrer">Medium</a>.</p>}</div><div class="article-end"><span class="tiny-star">*</span><a href="/contact/" class="text-link">Have a thought? Let's connect &rarr;</a></div></article>
+  <article class:list={['article-wrap', { 'with-contents': showContents }]}>
+    <a class="text-link back-link" href="/blogs/"><span class="back-arrow">&larr;</span> Back to the notebook</a>
+    <header class="page-heading"><span class="eyebrow">{post.data.category} / {post.data.readTime}</span><h1>{post.data.title}<span class="heading-dot">.</span></h1><p class="mono article-date">{post.data.date.toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' })}</p>{post.data.tags.length > 0 && <div class="tags post-tags">{post.data.tags.map((tag) => <span>#{tag}</span>)}</div>}</header>
+    {showContents && <ArticleContents headings={sections} />}
+    <div class="prose"><Content />{post.data.mediumUrl && <p>Originally published on <a href={post.data.mediumUrl} target="_blank" rel="noopener noreferrer">Medium</a>.</p>}</div>
+    <div class="article-end"><span class="tiny-star">*</span><a href="/contact/" class="text-link">Have a thought? Let's connect &rarr;</a></div>
+  </article>
+  <CodeCopy />
+  <ImageViewer />
 </Layout>
+
+<style>
+  @media screen and (min-width: 1000px) {
+    .with-contents {
+      display: grid;
+      grid-template-columns: minmax(0, 730px) minmax(240px, 1fr);
+      column-gap: clamp(36px, 5vw, 72px);
+      max-width: 1080px;
+    }
+    .with-contents > :is(.back-link, .page-heading, .prose, .article-end) { grid-column: 1; }
+    .with-contents > .back-link { justify-self: start; }
+    .with-contents > .prose { min-width: 0; }
+    .with-contents > .prose > :global(:first-child) { margin-top: 0; }
+  }
+</style>
