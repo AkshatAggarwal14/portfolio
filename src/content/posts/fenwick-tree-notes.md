@@ -31,7 +31,7 @@ To staircase down, just remove the lowest set bit. Example:
 
 Adding all these values gives the prefix sum for $1011_{2}$ or $11_{10}$.
 
-> 3. The runtime depends on the number of bits, so in the worst case a query costs $O(\log(n))$ — there are at most $\log(n)$ bits in $n$.
+> 3. The runtime depends on the number of bits, so in the worst case a query costs $O(\log(n))$ because there are at most $\log(n)$ bits in $n$.
 
 ## How to update?
 
@@ -105,8 +105,8 @@ class BIT {
 
 ## Backwards BIT
 
-- Range updates — add a given value to an entire range.
-- Point query — query the value at a given index.
+- Range updates add a given value to an entire range.
+- A point query returns the value at a given index.
 
 This can be done with normal BIT operations:
 

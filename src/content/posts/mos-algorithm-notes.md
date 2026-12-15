@@ -13,12 +13,12 @@ Learning sources: [cp-algorithms on sqrt decomposition](https://cp-algorithms.co
 
 Sorting all queries takes $O(Q \cdot \log(Q))$.
 
-**Note:** queries sort as `<[L], R>` — `[L]` is the block containing `L`, `R` is the query's right index.
+**Note:** queries sort as `<[L], R>`, where `[L]` is the block containing `L` and `R` is the query's right index.
 
 1. Let block size be $S$. `cur_l` changes by at most $O(S)$ between two queries: $O(SQ)$ calls of `add(cur_l)` / `remove(cur_l)`.
 2. Within one block, queries sharing a left block sort by right index, so `cur_r` moves at most $O(N)$ per block. Over all blocks: $O((N/S) \cdot N)$ calls of `add(cur_r)` / `remove(cur_r)$, where $N/S$ is the block count.
 
-With $S \approx \sqrt{n}$, add/remove calls total $O((N+Q) \sqrt{N})$ — complexity $O((N+Q) F \sqrt{N})$, where $O(F)$ is the add/remove cost.
+With $S \approx \sqrt{n}$, add/remove calls total $O((N+Q) \sqrt{N})$. This gives a time complexity of $O((N+Q) F \sqrt{N})$, where $O(F)$ is the add/remove cost.
 
 **Note:** minimizing $f(S) = SQ + N^2/S$ by calculus gives $S = N / \sqrt{Q}$. $\sqrt{N}$ also works fine.
 
@@ -35,7 +35,7 @@ bool operator<(const Query &other) const {
 }
 ```
 
-2. Exactly $\sqrt{N}$ isn't always the fastest block size — if $\sqrt{N} = 750$, $700$ or $800$ may win. More importantly, don't compute block size at runtime: make it `const`, since division by constants is well optimized by compilers.
+2. Exactly $\sqrt{N}$ isn't always the fastest block size. If $\sqrt{N} = 750$, $700$ or $800$ may win. More importantly, don't compute block size at runtime: make it `const`, since division by constants is well optimized by compilers.
 
 ## How does Mo's algorithm with updates work?
 
@@ -59,8 +59,8 @@ bool operator<(const Query &other) const {
 }
 ```
 
-1. Total `cur_l` changes: with $q_i$ queries having $L$ in block $i$, block $i$ contributes $O(q_i \cdot S)$ — total $O(SQ)$.
-2. Total `cur_r` changes: $O(SQ)$ within a block, plus $O(N)$ per block transition — total $O(SQ + (N/S)N)$.
+1. Total `cur_l` changes: with $q_i$ queries having $L$ in block $i$, block $i$ contributes $O(q_i \cdot S)$, for a total of $O(SQ)$.
+2. Total `cur_r` changes: $O(SQ)$ within a block, plus $O(N)$ per block transition, for a total of $O(SQ + (N/S)N)$.
 3. Total `updatesTillNow` changes: for fixed left and right blocks it ranges freely over $0$ to $Q-1$, so changes = distinct block pairs × $Q$, i.e. $O(Q \cdot (N/S)^2)$.
 
 Total: $O((SQ + N^2/S + QN^2/S^2)F)$. For small $S = 1$ or large $S = N$ the middle term vanishes, leaving $O(SQ + QN^2/S^2)$. Minimizing by calculus: optimal block size $S \approx N^{2/3}$, giving $N/S = N^{1/3}$ blocks.

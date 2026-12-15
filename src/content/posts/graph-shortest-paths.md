@@ -7,7 +7,7 @@ readTime: 10 min read
 tags: ["dsa"]
 ---
 
-> Cities connected by flights with a cost per route — minimize the total cost from city A to city B.
+> Each flight between cities has a cost. Find the cheapest route from city A to city B.
 
 ![Flight map with route costs](/cp/graph-shortest-paths/dijkstra.png)
 
@@ -19,7 +19,7 @@ One hack: convert everything to equal weights by inserting extra nodes along edg
 
 ![Splitting weighted edges into unit edges, part 2](/cp/graph-shortest-paths/d-2.png)
 
-Now BFS applies. But there is a problem: long edges. If a weight is $10^9$, we'd add absurdly many nodes — **not** feasible.
+Now BFS applies. But there is a problem: long edges. If a weight is $10^9$, we'd need so many extra nodes that this approach becomes impractical.
 
 > Key observation: nodes with smaller distances get visited first. That observation is the base of Dijkstra's algorithm.
 
@@ -103,7 +103,7 @@ Finally, `dis[] = {0, 100, 200, 100, 300}`.
 
 ## Multisource Dijkstra
 
-> A city map with traffic: travel time per road. Hospitals are blue, patients yellow — find the nearest hospital for each patient.
+> A city map with traffic: travel time per road. Hospitals are blue and patients are yellow. Find the nearest hospital for each patient.
 
 ![Hospitals and patients on a city map](/cp/graph-shortest-paths/multi-dijkstra.png)
 
@@ -121,15 +121,15 @@ Important points:
 
 - A tree is a connected acyclic graph.
 - A tree with `N` vertices has `N - 1` edges.
-- An acyclic graph with many components is a forest — many trees.
+- An acyclic graph with many components is a forest of trees.
 
 ## Spanning tree
 
 - A spanning tree connects all vertices with the minimum possible number of edges.
 - It is always connected and never contains a cycle.
-- It is always a subset of its graph — a disconnected graph can never have one.
+- It is always a subset of its graph. A disconnected graph can never have one.
 - Buildable via BFS/DFS: since visited nodes aren't revisited, the traversal itself generates the spanning (BFS/DFS) tree.
-- One graph can have many spanning trees — **not unique**.
+- A graph can have several different spanning trees.
 
 ### Minimum spanning tree
 
@@ -139,10 +139,10 @@ Defined for weighted graphs: the spanning tree of minimum total weight. Two algo
 
 A short starter set across the techniques above (starred by difficulty):
 
-- DFS on grid — [CSES 1192](https://cses.fi/problemset/task/1192), [CF 1033A](https://codeforces.com/contest/1033/problem/A)
-- Multisource BFS — [CF 1593E](https://codeforces.com/contest/1593/problem/E), [CSES 1194](https://cses.fi/problemset/task/1194)
-- Dijkstra — [CSES 1671](https://cses.fi/problemset/task/1671)
-- Floyd-Warshall — [CSES 1672](https://cses.fi/problemset/task/1672/)
+- DFS on grid · [CSES 1192](https://cses.fi/problemset/task/1192), [CF 1033A](https://codeforces.com/contest/1033/problem/A)
+- Multisource BFS · [CF 1593E](https://codeforces.com/contest/1593/problem/E), [CSES 1194](https://cses.fi/problemset/task/1194)
+- Dijkstra · [CSES 1671](https://cses.fi/problemset/task/1671)
+- Floyd-Warshall · [CSES 1672](https://cses.fi/problemset/task/1672/)
 - Full topic-wise list: [Learning/Graph in my Competitive-Programming repo](https://github.com/AkshatAggarwal14/Competitive-Programming/tree/master/Learning/Graph)
 
 Part 1 of this series: [how to store and traverse a graph](/blogs/graph-representations-and-traversal/).

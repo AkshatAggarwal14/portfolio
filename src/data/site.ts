@@ -1,7 +1,12 @@
 // Site content: profile, work, posts, and resume data. Mirrors resume.tex. Edit here to make it yours.
+const currentJob = { company: 'Intuit', title: 'Software Engineer 2', location: 'Bengaluru, India' };
+const university = { name: 'National Institute of Technology, Hamirpur', url: 'https://nith.ac.in' };
+
 export const site = {
+  currentJob,
+  university,
   name: 'Akshat Aggarwal',
-  role: 'Software Engineer 2 at Intuit',
+  topics: ['Distributed systems', 'Data platforms', 'Event-driven architecture', 'Kafka', 'PostgreSQL', 'Java', 'Go'],
   description: 'Akshat Aggarwal, Software Engineer 2 at Intuit in Bengaluru working on distributed systems, data platforms, and reliable APIs.',
   email: 'contact@akshataggarwal.is-a.dev',
   resumeSite: 'https://akshataggarwal14.github.io/resume/',
@@ -19,8 +24,8 @@ export const site = {
   // Projects now live as Markdown in src/content/projects/. The work page says "Coming soon" if empty.
   resume: {
     experience: [
-      { company: 'Intuit', location: 'Bengaluru, India', url: 'https://erp.intuit.com', roles: [
-        { role: 'Software Engineer 2', period: 'Feb 2026 - Present', details: ['Built an AI-assisted workflow for reviewing, editing, and bulk-applying data recommendations, combining centralized React state management with high-throughput Kafka consumers and outbox event patterns.', 'Engineered an event-driven pipeline using standardized System Objects (vertical schemas) to ingest third-party data and auto-provision analytics infra from schema events, cutting app onboarding to Intuit Enterprise Suite from months to weeks.', "Pioneered Intuit's first dynamic RBAC implementation, enabling user-created custom objects to self-register as authorization resources with granular, per-object CRUD permissions.", 'Spearheaded an automated lifecycle engine processing ~4,500 entities/month, eliminating recurring customer support inquiries and reducing operational support toil by ~90% (from ~50 to 4–5 tickets/month).'] },
+      { company: currentJob.company, location: currentJob.location, url: 'https://erp.intuit.com', roles: [
+        { role: currentJob.title, period: 'Feb 2026 - Present', details: ['Built an AI-assisted workflow for reviewing, editing, and bulk-applying data recommendations, combining centralized React state management with high-throughput Kafka consumers and outbox event patterns.', 'Engineered an event-driven pipeline using standardized System Objects (vertical schemas) to ingest third-party data and auto-provision analytics infra from schema events, cutting app onboarding to Intuit Enterprise Suite from months to weeks.', "Pioneered Intuit's first dynamic RBAC implementation, enabling user-created custom objects to self-register as authorization resources with granular, per-object CRUD permissions.", 'Spearheaded an automated lifecycle engine processing ~4,500 entities/month, eliminating recurring customer support inquiries and reducing operational support toil by ~90% (from ~50 to 4–5 tickets/month).'] },
         { role: 'Software Engineer 1', period: 'Aug 2024 - Jan 2026', details: ['Delivered end-to-end multi-entity capabilities across Java, Kotlin, GraphQL, and React, enabling consolidated enterprise systems to seamlessly manage shared business entities across multi-company deployments.', 'Co-led bulk metadata tagging across transaction line items, eliminating repetitive manual workflows and driving a 7× increase in feature engagement.', 'Shipped AI-assisted recommendation services for high-volume financial transaction forms, driving 33% of user interactions post-launch.', 'Launched a secure self-service database access platform featuring read-only DB access, query validation, and audit guardrails to accelerate production data-fix verification and incident response.'] },
       ] },
       { company: 'Salesforce', location: 'Bengaluru, India', url: 'https://www.salesforce.com', roles: [
@@ -67,7 +72,7 @@ export const site = {
       { title: 'Code with Cisco finalist', detail: 'top 23 of 60,000+ participants', period: 'Jul 2023', url: 'https://drive.google.com/file/d/1eBcJ4Ax0QHJq6Kb9MObrU1M9dQ7qvvbI/view?usp=sharing' },
     ],
     education: [
-      { title: 'B.Tech, Computer Science & Engineering', institution: 'National Institute of Technology, Hamirpur · Himachal Pradesh, India', url: 'https://nith.ac.in', detail: 'CGPA: 9.66/10 · Gold Medalist, Class of 2024', period: '2020 - 2024' },
+      { title: 'B.Tech, Computer Science & Engineering', institution: university.name + ' · Himachal Pradesh, India', url: university.url, detail: 'CGPA: 9.66/10 · Gold Medalist, Class of 2024', period: '2020 - 2024' },
       { title: 'Intermediate in Mathematics, Physics, and Chemistry', institution: "The Scholars' Home · Paonta Sahib, India", detail: 'Percentage: 97%', period: '2019 - 2020' },
       { title: 'Matriculation', institution: "The Scholars' Home · Paonta Sahib, India", detail: 'Percentage: 94.4%', period: '2017 - 2018' },
     ],

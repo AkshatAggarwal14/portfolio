@@ -39,12 +39,12 @@ The centroid is the node which minimizes $ans$.
 
 ## Divide and conquer on trees
 
-Since centroid decomposition divides trees into components of at most $n / 2$, the worst case is $O(n \log(n))$ — though in practice some time is saved, as we don't always split into exactly 2 subtrees.
+Since centroid decomposition divides trees into components of at most $n / 2$, the worst case is $O(n \log(n))$, though in practice some time is saved, as we don't always split into exactly 2 subtrees.
 
 - [Question](https://codeforces.com/contest/342/problem/E)
 - [Tutorial 1](https://medium.com/carpanese/an-illustrated-introduction-to-centroid-decomposition-8c1989d53308)
 - [Tutorial 2](https://codeforces.com/blog/entry/81661)
-- [Tutorial 3 — best](https://www.youtube.com/watch?v=3pk02p1-weU)
+- [Tutorial 3 (best)](https://www.youtube.com/watch?v=3pk02p1-weU)
 
 ### Pattern
 
@@ -66,4 +66,4 @@ Solution:
 2. Remove the centroid.
 3. Solve for the subproblems.
 
-> There can be at most $(n/2)^2$ balanced paths: imagine a star-shaped graph with $n/2$ black edges and the rest white — we need to count paths through the centroid quickly.
+> There can be at most $(n/2)^2$ balanced paths: imagine a star-shaped graph with $n/2$ black edges and the rest white. We need to count paths through the centroid quickly.

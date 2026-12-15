@@ -1,8 +1,8 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import Icon from '../../components/Icon.astro';
-import { getCollection } from 'astro:content';
-const posts = (await getCollection('posts')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+import { getPublishedPosts } from '../../data/posts';
+const posts = await getPublishedPosts();
 const tagCounts = new Map<string, number>();
 for (const post of posts) {
   for (const tag of post.data.tags) {
@@ -29,7 +29,7 @@ const allTags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].loca
         <article class="archive-row" data-tags={post.data.tags.join(' ')}>
           <span class="mono archive-date">{post.data.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}</span>
           <div>
-            <div class="eyebrow">{post.data.category}{post.data.sample && <span class="sample-badge">SAMPLE</span>}</div>
+            <div class="eyebrow">{post.data.category}</div>
             <h2><a class="stretch-link" href={`/blogs/${post.id}/`}>{post.data.title}</a></h2>
             <p>{post.data.description}</p>
             {post.data.tags.length > 0 && (
@@ -53,7 +53,7 @@ const allTags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].loca
       <div class="archive-heading mono"><span>ALL POSTS</span></div>
       <ul>
         {posts.map((post) => (
-          <li><a href={`/blogs/${post.id}/`}>{post.data.title}</a> — {post.data.description}</li>
+          <li><a href={`/blogs/${post.id}/`}>{post.data.title}</a> · {post.data.description}</li>
         ))}
       </ul>
     </div></section>

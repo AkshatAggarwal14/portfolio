@@ -13,6 +13,8 @@ import '@fontsource/jetbrains-mono/500.css';
 import 'katex/dist/katex.min.css';
 import '../styles/global.css';
 import { site } from '../data/site';
+import cp from '../data/cp.json';
+import QuickNav from '../components/QuickNav.astro';
 import Icon from '../components/Icon.astro';
 interface Props {
   title?: string;
@@ -34,11 +36,17 @@ const baseSchema: Record<string, unknown>[] = [
   {
     '@context': 'https://schema.org',
     '@type': 'Person',
+    '@id': new URL('/#person', Astro.site).href,
     name: site.name,
-    jobTitle: site.role,
+    jobTitle: site.currentJob.title,
+    worksFor: { '@type': 'Organization', name: site.currentJob.company },
+    workLocation: { '@type': 'Place', name: site.currentJob.location },
+    alumniOf: { '@type': 'CollegeOrUniversity', ...site.university },
+    knowsAbout: site.topics,
+    award: site.resume.achievements.map((achievement) => achievement.title),
     url: Astro.site?.toString(),
     email: `mailto:${site.email}`,
-    sameAs: socials,
+    sameAs: [...socials, ...cp.platforms.map((platform) => platform.url)],
   },
   {
     '@context': 'https://schema.org',
@@ -78,7 +86,7 @@ const navigation = [{ title: 'Home', href: '/' }, { title: 'Projects', href: '/p
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
     <link rel="canonical" href={canonical} />
-    <link rel="alternate" type="application/rss+xml" title={`${site.name} — Blogs`} href={new URL('/rss.xml', Astro.site)} />
+    <link rel="alternate" type="application/rss+xml" title={`${site.name} · Blogs`} href={new URL('/rss.xml', Astro.site)} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
     <title>{fullTitle}</title>
@@ -101,6 +109,7 @@ const navigation = [{ title: 'Home', href: '/' }, { title: 'Projects', href: '/p
       <main id="main"><slot /></main>
       <footer class="site-footer"><span>&copy; {new Date().getFullYear()} {site.name} · Crafted with <svg class="pixel-heart" width="15" height="13" viewBox="0 0 7 6" shape-rendering="crispEdges" aria-label="love"><path fill="#ff5b5b" d="M1 0h2v1H1zM4 0h2v1H4zM0 1h7v2H0zM1 3h5v1H1zM2 4h3v1H2zM3 5h1v1H3z" /></svg> using <a href="https://astro.build/" target="_blank" rel="noopener noreferrer">Astro</a>.</span><a href="#top" id="back-top">Back to top <span aria-hidden="true">↑</span></a></footer>
     </div>
+    <QuickNav pages={navigation} />
     <script>
       const themeButton = document.querySelector<HTMLButtonElement>('button.theme-button');
       function syncThemeLabel() {

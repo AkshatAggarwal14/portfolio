@@ -1,6 +1,6 @@
 ---
 title: "How do you find the diameter of a tree?"
-description: "Tree diameter via two BFS runs, counting diameters, and finding the center — with proofs."
+description: "Tree diameter via two BFS runs, counting diameters, and finding the center, with proofs."
 date: 2022-06-25
 category: CP
 readTime: 8 min read
@@ -16,7 +16,7 @@ Trees are connected undirected graphs with:
 3. or, $n$ vertices and $n - 1$ edges,
 4. or, all edges are bridges.
 
-All of these can be proved using one another — they are equivalent.
+These statements are equivalent. Each one can be proved using the others.
 
 ---
 
@@ -68,7 +68,7 @@ $d(c_1) = d_1$.
 
 Let the diameter be in a subtree $c_i$, with $d(c_i, B) = d_2$. We know that $d_2 \leq d_1$.
 
-Thus, in subtree $c_i$, the diameter can be $2d_2$, whereas in $s$, $d(s) = d_1 + d_2 + 2$. So $d(s) > d(c_i)$ — a contradiction.
+Thus, in subtree $c_i$, the diameter can be $2d_2$, whereas in $s$, $d(s) = d_1 + d_2 + 2$. So $d(s) > d(c_i)$, a contradiction.
 
 ***QED***
 
@@ -80,7 +80,7 @@ In other words, the height of each component with root in the left half of the d
 
 You can prove the same statement for the right half of the diameter (i.e., $dist(a, d) \geq dist(d, b)$), using that $b$ is the farthest node from $a$.
 
-## [Farthest node for each node — remoteness](https://cses.fi/problemset/task/1132)
+## [Farthest node for each node · remoteness](https://cses.fi/problemset/task/1132)
 
 For each node $i$, find a node $j$ such that $dist(i, j)$ is maximum.
 
@@ -127,7 +127,7 @@ Case 1: tree has 1 center.
 
 ![Counting diameters with one center](/cp/tree-diameter-and-center/dia.png)
 
-We have to select 2 nodes — one from a given subtree, the other from any other subtree.
+We have to select one node from a given subtree and a second node from a different subtree.
 
 Number of diameters = $\sum_{i=1}^{n}(s_i \cdot \sum_{j=1}^{i-1} s_j)$.
 

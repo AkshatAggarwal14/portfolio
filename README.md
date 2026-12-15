@@ -1,6 +1,6 @@
 # Portfolio
 
-Personal portfolio — Astro static site with projects, blog, and about.
+A personal portfolio built with Astro featuring projects, blog posts, and an About page.
 
 - Live: <https://akshataggarwal.is-a.dev>
 - Cloudflare: <https://akshataggarwal.pages.dev>
